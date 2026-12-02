@@ -580,6 +580,15 @@ final class TestHTTP2ConnectionDelegate: HTTP2ConnectionDelegate {
         self.lock.withLockedValue { $0.hitStreamClosed }
     }
 
+    // The inline multiplexer reports a closed stream one event loop tick after the stream's last frame.
+    func waitForStreamsClosed(_ count: Int, on eventLoop: EventLoop) async throws {
+        var ticks = 0
+        while self.hitStreamClosed < count, ticks < 100 {
+            try await eventLoop.submit {}.get()
+            ticks += 1
+        }
+    }
+
     var hitGoAwayReceived: Int {
         self.lock.withLockedValue { $0.hitGoAwayReceived }
     }

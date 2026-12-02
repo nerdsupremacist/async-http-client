@@ -348,6 +348,7 @@ final class TransactionTests: XCTestCase {
 
             XCTAssertEqual(response.status, .ok)
             XCTAssertEqual(response.version, .http2)
+            try await delegate.waitForStreamsClosed(1, on: eventLoop)
             XCTAssertEqual(delegate.hitStreamClosed, 1)
 
             var body = try await response.body.reduce(into: ByteBuffer()) { partialResult, next in
@@ -578,6 +579,7 @@ final class TransactionTests: XCTestCase {
             streamWriter.end()
             let final = try await iterator.next()
             XCTAssertNil(final)
+            try await delegate.waitForStreamsClosed(1, on: eventLoop)
             XCTAssertEqual(delegate.hitStreamClosed, 1)
         }
     }
